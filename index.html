@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>사진입체 스튜디오 · 사진 한 장으로 패럴랙스 영상</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="app-header">
+    <div class="header-copy">
+      <p class="eyebrow">브라우저에서 만드는 숏폼 모션</p>
+      <h1>사진입체 스튜디오</h1>
+      <p class="lede">정지 사진 한 장에 깊이를 칠하고, 짧은 패럴랙스 루프 영상으로 내려받으세요.</p>
+    </div>
+    <button id="tierBtn" class="tier-btn" type="button" aria-pressed="false">
+      무료 체험 중 · 프로 데모 켜기
+    </button>
+  </header>
+
+  <main id="main" class="layout">
+    <section class="stage" aria-labelledby="stageTitle">
+      <div class="stage-head">
+        <h2 id="stageTitle">미리보기</h2>
+        <div class="badges" aria-live="polite">
+          <span id="modeBadge" class="badge">미리보기</span>
+          <span id="tierBadge" class="badge badge-free">무료</span>
+        </div>
+      </div>
+
+      <div id="dropZone" class="dropzone" role="button" tabindex="0"
+           aria-label="사진을 끌어다 놓거나 눌러서 파일을 선택하세요">
+        <canvas id="canvas" width="720" height="480" tabindex="0"
+                aria-label="사진 패럴랙스 미리보기 캔버스"></canvas>
+        <div id="emptyState" class="empty-state">
+          <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
+            <rect x="6" y="12" width="52" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <circle cx="22" cy="27" r="5" fill="currentColor"/>
+            <path d="M11 46l13-13 9 9 7-7 13 11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M32 4v12M26 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p class="empty-title">사진을 끌어다 놓으세요</p>
+          <p class="empty-sub">또는 아래 버튼으로 사진을 선택하거나 샘플로 시작하세요.</p>
+        </div>
+        <div class="canvas-legend" aria-hidden="true">
+          <span>깊이 편집: 흰색 = 가까움, 검정 = 멂</span>
+        </div>
+      </div>
+
+      <div class="stage-actions">
+        <button id="pickBtn" class="btn btn-primary" type="button">사진 선택</button>
+        <button id="sampleBtn" class="btn" type="button">샘플 사진으로 시작</button>
+        <input id="fileInput" type="file" accept="image/*" hidden>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p class="hint">사진은 이 브라우저 밖으로 나가지 않습니다. 업로드도, 로그인도 없습니다.</p>
+    </section>
+
+    <section class="controls" aria-label="편집 도구">
+      <div class="card">
+        <div class="card-head">
+          <h2>깊이 편집</h2>
+          <p>자동 추정으로 시작하고, 붓으로 가까운 곳과 먼 곳을 다듬으세요.</p>
+        </div>
+        <div class="row row-wrap">
+          <button id="editToggle" class="btn" type="button" aria-pressed="false">깊이 편집</button>
+          <button id="autoDepth" class="btn" type="button">자동 깊이</button>
+          <button id="clearDepth" class="btn" type="button">깊이 지우기</button>
+        </div>
+        <div class="seg" role="group" aria-label="붓 종류">
+          <button id="brushNear" class="seg-btn" type="button" data-brush="near" aria-pressed="true">근거리 붓</button>
+          <button id="brushFar" class="seg-btn" type="button" data-brush="far" aria-pressed="false">원거리 붓</button>
+        </div>
+        <label class="field" for="brushSize">
+          <span class="field-label">붓 크기 <output id="brushSizeOut" for="brushSize">36px</output></span>
+          <input id="brushSize" type="range" min="8" max="120" step="1" value="36">
+        </label>
+        <label class="field" for="brushStrength">
+          <span class="field-label">붓 강도 <output id="brushStrengthOut" for="brushStrength">60%</output></span>
+          <input id="brushStrength" type="range" min="5" max="100" step="1" value="60">
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>모션</h2>
+          <p>움직임과 방향, 루프 길이를 조절하세요. 모든 값은 부드럽게 반복됩니다.</p>
+        </div>
+        <label class="field" for="amplitude">
+          <span class="field-label">움직임 크기 <output id="ampOut" for="amplitude">24px</output></span>
+          <input id="amplitude" type="range" min="0" max="60" step="1" value="24">
+        </label>
+        <label class="field" for="direction">
+          <span class="field-label">방향 <output id="dirOut" for="direction">0° · 오른쪽</output></span>
+          <input id="direction" type="range" min="0" max="359" step="1" value="0">
+        </label>
+        <label class="field" for="duration">
+          <span class="field-label">루프 길이 <output id="durationOut" for="duration">4.0초</output></span>
+          <input id="duration" type="range" min="2" max="10" step="0.5" value="4">
+        </label>
+        <div class="row">
+          <button id="playToggle" class="btn" type="button" aria-pressed="true">일시정지</button>
+          <button id="resetBtn" class="btn" type="button">설정 초기화</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>내보내기</h2>
+          <p>지금 보이는 모션을 한 번의 루프로 녹화해 WebM 파일로 저장합니다.</p>
+        </div>
+        <button id="exportBtn" class="btn btn-primary btn-wide" type="button">WebM으로 내보내기</button>
+        <p id="exportInfo" class="hint">내보내기는 최대 10초까지 걸릴 수 있습니다. 탭을 닫지 마세요.</p>
+        <p id="watermarkHint" class="hint hint-warn">무료 버전은 영상에 워터마크가 들어갑니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>저장과 프리셋</h2>
+          <p>프로젝트는 이 브라우저에만 저장됩니다. 프리셋은 모션 값만 담습니다.</p>
+        </div>
+        <div class="row row-wrap">
+          <button id="saveProject" class="btn" type="button">프로젝트 저장</button>
+          <button id="loadProject" class="btn" type="button">불러오기</button>
+          <button id="deleteProject" class="btn btn-quiet" type="button">프로젝트 삭제</button>
+        </div>
+        <div class="preset-form">
+          <label class="sr-only" for="presetName">프리셋 이름</label>
+          <input id="presetName" type="text" maxlength="24" placeholder="예: 제품 회전" autocomplete="off">
+          <button id="savePreset" class="btn" type="button">프리셋 저장</button>
+        </div>
+        <ul id="presetList" class="preset-list" aria-label="저장된 프리셋"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>사진입체 스튜디오 · 모든 처리는 기기 안에서 이루어집니다.</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
